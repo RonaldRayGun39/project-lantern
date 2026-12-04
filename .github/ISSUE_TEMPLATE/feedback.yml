@@ -1,0 +1,17 @@
+name: Feedback or idea
+description: How the game feels, what you'd change, or something you'd like to see
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Build version
+      placeholder: v0.4
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+      description: What did you like, what felt off, what would you change?
+    validations:
+      required: true
