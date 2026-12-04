@@ -1,6 +1,6 @@
 # Project Lantern
 
-A third-person post-apocalyptic survival and crafting game built for the browser with [Babylon.js](https://www.babylonjs.com/). Inspired by Valheim: an overgrown, warm world, one upgradable home base (the Haven), and extraction-style expeditions into contagion zones.
+A third-person post-apocalyptic survival and crafting game built for the browser with [Babylon.js](https://www.babylonjs.com/).
 
 ## Play the test build
 
