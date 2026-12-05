@@ -10,9 +10,9 @@ Desktop browser with a mouse and keyboard. Your progress is saved in your browse
 
 ## Testing and feedback
 
-Found a bug, or have an idea? [Open an issue](https://github.com/RonaldRayGun39/project-lantern/issues/new/choose) and pick **Bug report** or **Feedback**. The build number is on the title screen (for example `v0.4`). Please include it.
+Found a bug, or have an idea? [Open an issue](https://github.com/RonaldRayGun39/project-lantern/issues/new/choose) and pick **Bug report** or **Feedback**. The build number is on the title screen (for example `v0.5`). Please include it.
 
-## Current build: v0.4, the Haven
+## Current build: v0.5, the Haven
 
 Fundamentals test at the Haven: follow camera, movement, gathering, crafting, cooking, eating, building and a full day/night cycle. There are no enemies yet. See [CHANGELOG.md](CHANGELOG.md).
 
@@ -22,7 +22,7 @@ Fundamentals test at the Haven: follow camera, movement, gathering, crafting, co
 |---|---|
 | `index.html` | The game (HTML, CSS and JavaScript in one page for now) |
 | `icons/` | Item icons, named by loot table ID (`LT-001.svg` = Wood) |
-| `models/` | 3D models. `survivor.gltf.json` is the player character; if it's missing, the game uses a built-in placeholder |
+| `models/` | 3D models. `survivor.glb` is the player character; if it's missing, the game uses a built-in placeholder |
 | `.github/ISSUE_TEMPLATE/` | Bug report and feedback forms for testers |
 
 ## Branches and releases

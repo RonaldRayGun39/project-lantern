@@ -74,7 +74,7 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 
 <div class="ov" id="start">
  <div class="card">
-  <span class="tag">v0.4 · the Haven, third person</span>
+  <span class="tag">v0.5 · the Haven, third person</span>
   <h1>A cozy camp in an overgrown world</h1>
   <p>Fundamentals test at the Haven, now with the Meshy survivor model: the follow camera, moving around, gathering from the open ground, crafting, cooking, eating and building, through a full day and night. There are no enemies yet.</p>
   <div class="keys">
@@ -603,12 +603,20 @@ const pv=(()=>{const root=new BABYLON.TransformNode('player',scene),hips=new BAB
  const all=[torso,hm,...[armL,armR,legL,legR].map(n=>n.getChildMeshes()[0])];
  return{root,hips,head,armL,armR,legL,legR,hand,tools,tflame,tlight,all,phase:0}})();
 
-// --- imported character (Meshy GLB, Mixamo rig) ---
-const CH={ready:false,blend:{},swingAxis:new V3(1,0,0)};
+// --- imported character (Main_Character_Male GLB, Mixamo rig, 12 clips) ---
+// Clip names from the Blender export are generic, so they are mapped by what they do:
+// idle | NlaTrack jump | .001 walk | .002 run | .003 three-hit combo | .004 single strike
+// .005/.006 strafe run | .007/.008 strafe walk | .009/.010 turn in place (combo, strafes, turns unused for now)
+const CLIP={idle:'idle',jump:'NlaTrack',walk:'NlaTrack.001',run:'NlaTrack.002',combo:'NlaTrack.003',strike:'NlaTrack.004'};
+const CH={ready:false,swingAxis:new V3(1,0,0),jw:0,airT:0};
+// The clips carry root motion on the Hips; the sim moves the player, so flatten it (keep the bob).
+function stripRootMotion(g,maxUp){for(const ta of g.targetedAnimations){if(ta.target.name!=='mixamorig:Hips'||ta.animation.targetProperty!=='position')continue;
+ const k=ta.animation.getKeys(),x0=k[0].value.x,y0=k[0].value.y;for(const kk of k){const v=kk.value;kk.value=new V3(x0,y0,maxUp!=null?Math.max(v.z,maxUp):v.z)}}}
 async function loadCharacter(){
  if(!BABYLON.SceneLoader||!BABYLON.GLTFFileLoader&&!(BABYLON.SceneLoader.IsPluginForExtensionAvailable&&BABYLON.SceneLoader.IsPluginForExtensionAvailable('.glb')))return;
  try{
-  const r=await BABYLON.SceneLoader.ImportMeshAsync('','models/','survivor.gltf.json',scene,null,'.gltf');
+  let r;try{r=await BABYLON.SceneLoader.ImportMeshAsync('','models/','survivor.glb',scene)}
+  catch(e){r=await BABYLON.SceneLoader.ImportMeshAsync('','models/','survivor.gltf.json',scene,null,'.gltf')}// archive copies can't serve .glb
   const root=new BABYLON.TransformNode('charRoot',scene);r.meshes[0].parent=root;
   CH.meshes=r.meshes.filter(m=>m.getTotalVertices()>0);
   for(const m of r.meshes){m.isPickable=false}
@@ -616,12 +624,17 @@ async function loadCharacter(){
   const G={};for(const g of r.animationGroups){g.stop();G[g.name]=g}
   const tn=n=>r.transformNodes.find(t=>t.name===n);
   CH.b={rArm:tn('mixamorig:RightArm'),rFore:tn('mixamorig:RightForeArm'),hand:tn('mixamorig:RightHand'),spine:tn('mixamorig:Spine1'),spine2:tn('mixamorig:Spine2'),lArm:tn('mixamorig:LeftArm')};
-  const walk=G['Walking'],idle=walk.clone('Idle'),jog=G['Running']||G['Run_03'],sprint=G['run_fast_7_inplace']||jog;
-  CH.st={idle:{g:idle,base:0},crouch:{g:walk,base:1.4},jog:{g:jog,base:3.9},sprint:{g:sprint,base:6.4}};
+  for(const k of['idle','walk','run'])stripRootMotion(G[CLIP[k]]);
+  stripRootMotion(G[CLIP.jump],G[CLIP.jump].targetedAnimations.find(t=>t.target.name==='mixamorig:Hips'&&t.animation.targetProperty==='position').animation.getKeys()[0].value.z);
+  const walk=G[CLIP.walk],crouch=walk.clone('CrouchWalk');
+  CH.st={idle:{g:G[CLIP.idle],base:0},walk:{g:walk,base:1.65},crouch:{g:crouch,base:1.65},run:{g:G[CLIP.run],base:4.4}};
   for(const k in CH.st){const s=CH.st[k];s.g.start(true,1);s.w=k==='idle'?1:0;s.g.weight=s.w}
-  idle.goToFrame(idle.from+(idle.to-idle.from)*(.1/1.03));idle.pause();
+  CH.jump=G[CLIP.jump];CH.jump.start(true,1);CH.jump.pause();CH.jump.weight=0;
+  // strike: sampled onto the upper body only, so the legs keep walking during a swing
+  const sg=G[CLIP.strike];CH.strike={len:sg.to-sg.from,from:sg.from,tracks:sg.targetedAnimations.filter(t=>t.animation.targetProperty==='rotationQuaternion'&&/Spine|Neck|Head|Shoulder|Arm|Hand/.test(t.target.name)).map(t=>({node:t.target,anim:t.animation}))};
   // tools ride in the right hand
-  const grip=new BABYLON.TransformNode('grip',scene);grip.parent=CH.b.hand;grip.position.set(0,.08,.02);grip.rotation.set(0,-.7,0);CH.grip=grip;
+  CH.b.hand.computeWorldMatrix(true);const hs=1/Math.abs(CH.b.hand.absoluteScaling.x||1);// the rig is in cm (0.01 scale): undo it for held tools
+  const grip=new BABYLON.TransformNode('grip',scene);grip.parent=CH.b.hand;grip.scaling.setAll(hs);grip.position.set(0,.08*hs,.02*hs);grip.rotation.set(0,-.7,0);CH.grip=grip;
   for(const k in pv.tools){pv.tools[k].parent=grip;pv.tools[k].position.setAll(0);pv.tools[k].rotation.setAll(0)}
   pv.tflame.parent=grip;pv.tflame.position.set(0,.25,.32);
   pv.hips.setEnabled(false);CH.root=root;CH.ready=true;
@@ -629,12 +642,19 @@ async function loadCharacter(){
  }catch(e){console.warn('Character model failed to load; using the placeholder',e)}}
 const qa=(node,axis,ang)=>{if(!node||!node.rotationQuaternion||!ang)return;node.rotationQuaternion=node.rotationQuaternion.multiply(BABYLON.Quaternion.RotationAxis(axis,ang))};
 function charOverrides(){if(!CH.ready||!S)return;const p=S.players.p1,b=CH.b,wid=toolOf(p);
- if(p.swingT>0){const k=1-p.swingT/.5;const a=k<.45?lerp(0,1,k/.45):lerp(1,-.25,Math.min(1,(k-.45)/.25));qa(b.rArm,CH.swingAxis,-2.3*a);qa(b.rFore,new V3(1,0,0),-.6*Math.max(0,a));qa(b.spine2,new V3(0,1,0),.35*a)}
+ if(p.swingT>0){const k=1-p.swingT/.5,st=CH.strike;
+  // overhead wind-up, strike lands on the hit moment (k=.5), then follow-through
+  const f=st.from+(k<.5?lerp(0,.31,k/.5):lerp(.31,.68,(k-.5)/.5))*st.len,w=Math.min(1,k/.06,(1-k)/.25);
+  for(const t of st.tracks){const q=t.anim.evaluate(f);if(q&&t.node.rotationQuaternion)t.node.rotationQuaternion=BABYLON.Quaternion.Slerp(t.node.rotationQuaternion,q,w)}}
  else if(wid===I.torch)qa(b.rArm,CH.swingAxis,-.9);
  const bend=(p.crouch?.35:0)+(p.gatherT>0?.8*Math.sin(p.gatherT/.45*PI):0);if(bend)qa(b.spine,new V3(1,0,0),bend)}
 function updateCharacter(p,dt){
- const sp=p.speed,target=!p.grounded?null:sp<.25?'idle':p.crouch?'crouch':p.sprinting||sp>5.6?'sprint':'jog';
- for(const k in CH.st){const s=CH.st[k];if(target)s.w+=((k===target?1:0)-s.w)*Math.min(1,dt*9);s.g.weight=s.w;if(k!=='idle')s.g.speedRatio=clamp(sp/s.base,.5,1.6)*(p.grounded?1:0)}
+ const sp=p.speed,target=sp<.25?'idle':p.crouch?'crouch':sp<2.8?'walk':'run';
+ // jump clip follows the physics: vertical speed picks the frame (takeoff 46, apex 62, landing 82)
+ if(p.grounded)CH.airT=0;else CH.airT+=dt;
+ const air=!p.grounded&&(p.vy>1||CH.airT>.15);if(air)CH.jump.goToFrame(clamp(62-p.vy/6.2*(p.vy>0?16:20),44,86));
+ CH.jw+=((air?1:0)-CH.jw)*Math.min(1,dt*(air?14:7));CH.jump.weight=CH.jw;
+ for(const k in CH.st){const s=CH.st[k];s.w+=((k===target?1:0)-s.w)*Math.min(1,dt*9);s.g.weight=s.w*(1-CH.jw);if(k!=='idle')s.g.speedRatio=clamp(sp/s.base,.6,1.6)}
  CH.root.position.set(p.x,p.y-(p.crouch?.12:0),p.z);CH.root.rotation.y=p.yaw;
  const vis=pv.all[0].visibility;for(const m of CH.meshes)m.visibility=vis}
 loadCharacter();
@@ -856,7 +876,7 @@ engine.runRenderLoop(()=>{const now=performance.now(),dt=Math.min(.1,(now-last)/
  else{camYaw+=dt*.05}
  syncScene(now/1000,dt);scene.render();drawHUD(now/1000);updatePanels()});
 addEventListener('beforeunload',()=>persist());
-window.__game={version:'0.4',CH,snapSpot,canPlace,get S(){return S},step,sendCommand,scene,build,get target(){return target},setCam:(y,p,d)=>{camYaw=y;camPitch=p;camDist=camDistCur=d},NODESET,persist,openPanel,save:()=>save};
+window.__game={version:'0.5',CH,snapSpot,canPlace,get S(){return S},step,sendCommand,scene,build,get target(){return target},setCam:(y,p,d)=>{camYaw=y;camPitch=p;camDist=camDistCur=d},NODESET,persist,openPanel,save:()=>save};
 }
 </script>
 </body>

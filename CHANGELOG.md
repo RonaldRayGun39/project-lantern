@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.5 · new main character
+
+- New player model: `Main_Character_Male_Animations.glb`, now `models/survivor.glb` (loaded straight from the `.glb`, which GitHub Pages can serve).
+- Real animations instead of stand-ins: idle, walk, run (normal speed and sprint), jump and an overhead melee strike.
+- Root motion is stripped from the clips at load, so the game still controls movement and the feet don't drift.
+- The jump pose follows the physics (crouched takeoff, tucked at the top, legs down for landing). Walking off a ledge plays the falling half.
+- Swings play the strike on the upper body only, so the legs keep walking during a swing. The hit lands on the downstroke.
+- Held tools are counter-scaled for the new rig (it's in centimetres), so the club, hatchet and torch show at the right size.
+- Crouch still uses the walk clip with a forward lean; the gather bend and torch pose are unchanged.
+
 ## v0.4 · the Haven (first GitHub build)
 
 - Moved the game from a Claude artifact to this repo, published on GitHub Pages.

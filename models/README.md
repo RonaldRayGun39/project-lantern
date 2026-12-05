@@ -2,27 +2,26 @@
 
 | File | What it is | Used by the game? |
 | --- | --- | --- |
-| `survivor.gltf.json` | The player character, game-ready: the animated Meshy GLB converted to glTF JSON with its data embedded. Same mesh, texture, skeleton and animations. | Yes. `index.html` loads it at start-up; if it's missing, the game uses a built-in placeholder. |
-| `source/survivor_animated_mixamo.glb` | Original export: `Meshy_AI_survivor_barehands_character_20261202_animated_mixamo_All_animation.glb`. Textured mesh, 44-bone Mixamo rig (`mixamorig:*`), 7 animations. | Source for `survivor.gltf.json` |
-| `source/survivor_static_textured.glb` | Original export: `Meshy_AI_survivor_barehands_character_20261202_texture.glb`. The same textured mesh with no rig or animations. | Reference only |
+| `survivor.glb` | The player character: `Main_Character_Male_Animations.glb` (Blender export). Textured PBR mesh (35.7k vertices), 65-bone Mixamo rig (`mixamorig:*`), 12 animations. | Yes. `index.html` loads it at start-up. If that fails it tries `survivor.gltf.json` (used by the Claude archive copies, which can't serve `.glb`), then the built-in placeholder. |
+| `source/survivor_animated_mixamo.glb` | Previous character (Meshy survivor, v0.4). | No, kept for reference |
+| `source/survivor_static_textured.glb` | Previous character, static textured mesh. | No, kept for reference |
 
-## The survivor at a glance
+## The character at a glance
 
-- Height 1.7 m, feet at the origin, facing +Z (matches the Style Sheet's technical rules).
-- Animations, all in place except one:
+- About 1.8 m tall, feet at the origin, facing +Z. The rig is in centimetres (armature scale 0.01), so anything parented to a bone has to undo that scale (see `grip` in `index.html`).
+- The clip names from the Blender export are generic, so the game maps them by what they do (`CLIP` in `index.html`):
 
-| Animation | Length | In game |
-| --- | --- | --- |
-| `Running` | 0.63 s | Normal movement |
-| `run_fast_7_inplace` | 0.87 s | Sprint |
-| `Walking` | 1.03 s | Crouch walk; a frame at 0.1 s is the stand-in idle |
-| `Run_03` | 0.80 s | Not used |
-| `walking_2_inplace` | 1.17 s | Not used |
-| `Injured_Walk` | 8.67 s | Not used |
-| `Injured_Walk_Backward` | 1.63 s | Not used: has root motion (moves 1.2 m back) |
+| Clip | Length | What it is | In game |
+| --- | --- | --- | --- |
+| `idle` | 7.33 s | Idle | Standing still |
+| `NlaTrack` | 2.17 s | Jump in place | Jump and fall, driven by vertical speed |
+| `NlaTrack.001` | 1.03 s | Walk (root motion 1.7 m) | Slow walking, crouch walk (with a lean) |
+| `NlaTrack.002` | 0.73 s | Run (root motion 3.2 m) | Normal movement and sprint (played faster) |
+| `NlaTrack.003` | 3.00 s | Three-hit melee combo | Not used yet |
+| `NlaTrack.004` | 1.50 s | Single overhead strike | Swing, upper body only |
+| `NlaTrack.005` / `.006` | 0.67 s | Strafe run, each side | Not used yet |
+| `NlaTrack.007` / `.008` | 1.03 s | Strafe walk, each side | Not used yet |
+| `NlaTrack.009` / `.010` | 0.93 s | Turn in place | Not used yet |
 
-- Still missing (see the Animation List doc): idle, jump, melee swing or chop, crouch, gather. Tools attach to `mixamorig:RightHand`.
-
-## Why `.gltf.json`
-
-The Claude artifact host couldn't serve `.glb`, so the build loads the glTF JSON form. GitHub Pages serves `.glb` fine, so a later build can switch back to `source/survivor_animated_mixamo.glb` (change the `ImportMeshAsync` call in `index.html`) and save about 1.4 MB of download.
+- Most clips carry root motion on `mixamorig:Hips`. The game flattens the horizontal part at load (and caps the jump's baked rise) because the simulation moves the player.
+- Still missing (see the Animation List doc): crouch idle and crouch walk, gather/chop/mine, eat, build, craft, block, dodge, hit reaction, death. Tools attach to `mixamorig:RightHand`.
