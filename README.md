@@ -10,9 +10,9 @@ Desktop browser with a mouse and keyboard. Your progress is saved in your browse
 
 ## Testing and feedback
 
-Found a bug, or have an idea? [Open an issue](https://github.com/RonaldRayGun39/project-lantern/issues/new/choose) and pick **Bug report** or **Feedback**. The build number is on the title screen (for example `v0.5`). Please include it.
+Found a bug, or have an idea? [Open an issue](https://github.com/RonaldRayGun39/project-lantern/issues/new/choose) and pick **Bug report** or **Feedback**. The build number is on the title screen (for example `v0.5.1`). Please include it.
 
-## Current build: v0.5, the Haven
+## Current build: v0.5.1, the Haven
 
 Fundamentals test at the Haven: follow camera, movement, gathering, crafting, cooking, eating, building and a full day/night cycle. There are no enemies yet. See [CHANGELOG.md](CHANGELOG.md).
 

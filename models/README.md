@@ -15,8 +15,8 @@
 | --- | --- | --- | --- |
 | `idle` | 7.33 s | Idle | Standing still |
 | `NlaTrack` | 2.17 s | Jump in place | Jump and fall, driven by vertical speed |
-| `NlaTrack.001` | 1.03 s | Walk (root motion 1.7 m) | Slow walking, crouch walk (with a lean) |
-| `NlaTrack.002` | 0.73 s | Run (root motion 3.2 m) | Normal movement and sprint (played faster) |
+| `NlaTrack.001` | 1.03 s | Walk (root motion 1.7 m) | Walking (W), crouch walk (with a lean) |
+| `NlaTrack.002` | 0.73 s | Run (root motion 3.2 m) | Running (hold Shift) |
 | `NlaTrack.003` | 3.00 s | Three-hit melee combo | Not used yet |
 | `NlaTrack.004` | 1.50 s | Single overhead strike | Swing, upper body only |
 | `NlaTrack.005` / `.006` | 0.67 s | Strafe run, each side | Not used yet |
