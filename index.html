@@ -74,14 +74,14 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 
 <div class="ov" id="start">
  <div class="card">
-  <span class="tag">v0.5 · the Haven, third person</span>
+  <span class="tag">v0.5.1 · the Haven, third person</span>
   <h1>A cozy camp in an overgrown world</h1>
   <p>Fundamentals test at the Haven, now with the Meshy survivor model: the follow camera, moving around, gathering from the open ground, crafting, cooking, eating and building, through a full day and night. There are no enemies yet.</p>
   <div class="keys">
    <div><kbd>Mouse</kbd>Look (click to lock)</div>
-   <div><kbd>WASD</kbd>Move</div>
+   <div><kbd>WASD</kbd>Walk</div>
    <div><kbd>Wheel</kbd>Zoom in and out</div>
-   <div><kbd>Shift / C</kbd>Sprint / crouch</div>
+   <div><kbd>Shift / C</kbd>Run / crouch</div>
    <div><kbd>Space</kbd>Jump</div>
    <div><kbd>Click</kbd>Swing tool (trees, rocks)</div>
    <div><kbd>E</kbd>Pick, use station, open door</div>
@@ -362,7 +362,8 @@ function updatePlayer(p,dt){const inp=p.in;
  if(p.swingT>0){const before=p.swingT;p.swingT-=dt;if(before>.25&&p.swingT<=.25&&!p.swingHit){p.swingHit=true;resolveSwing(p)}}
  let mx=inp.mx,mz=inp.mz;const ml=Math.hypot(mx,mz);p.moving=ml>.05;if(p.moving){mx/=ml;mz/=ml}
  p.sprinting=!!inp.sprint&&p.moving&&p.st>1&&p.grounded;if(p.sprinting)p.crouch=false;
- let sp=p.crouch?2.2:p.sprinting?7:4.3;if(p.swingT>0||p.gatherT>0)sp*=.35;
+ // walk by default, Shift to run (uses stamina), crouch is slowest
+ let sp=p.crouch?1.4:p.sprinting?5.5:2;if(p.swingT>0||p.gatherT>0)sp*=.35;
  const k=Math.min(1,dt*(p.grounded?12:2.5));p.vx+=((p.moving?mx*sp:0)-p.vx)*k;p.vz+=((p.moving?mz*sp:0)-p.vz)*k;
  p.speed=Math.hypot(p.vx,p.vz);
  if(p.moving&&p.swingT<=0)p.yawT=Math.atan2(mx,mz);
@@ -649,12 +650,12 @@ function charOverrides(){if(!CH.ready||!S)return;const p=S.players.p1,b=CH.b,wid
  else if(wid===I.torch)qa(b.rArm,CH.swingAxis,-.9);
  const bend=(p.crouch?.35:0)+(p.gatherT>0?.8*Math.sin(p.gatherT/.45*PI):0);if(bend)qa(b.spine,new V3(1,0,0),bend)}
 function updateCharacter(p,dt){
- const sp=p.speed,target=sp<.25?'idle':p.crouch?'crouch':sp<2.8?'walk':'run';
+ const sp=p.speed,target=sp<.25?'idle':p.crouch?'crouch':sp<3.2?'walk':'run';
  // jump clip follows the physics: vertical speed picks the frame (takeoff 46, apex 62, landing 82)
  if(p.grounded)CH.airT=0;else CH.airT+=dt;
  const air=!p.grounded&&(p.vy>1||CH.airT>.15);if(air)CH.jump.goToFrame(clamp(62-p.vy/6.2*(p.vy>0?16:20),44,86));
  CH.jw+=((air?1:0)-CH.jw)*Math.min(1,dt*(air?14:7));CH.jump.weight=CH.jw;
- for(const k in CH.st){const s=CH.st[k];s.w+=((k===target?1:0)-s.w)*Math.min(1,dt*9);s.g.weight=s.w*(1-CH.jw);if(k!=='idle')s.g.speedRatio=clamp(sp/s.base,.6,1.6)}
+ for(const k in CH.st){const s=CH.st[k];s.w+=((k===target?1:0)-s.w)*Math.min(1,dt*9);s.g.weight=s.w*(1-CH.jw);if(k!=='idle')s.g.speedRatio=clamp(sp/s.base,.6,1.4)}
  CH.root.position.set(p.x,p.y-(p.crouch?.12:0),p.z);CH.root.rotation.y=p.yaw;
  const vis=pv.all[0].visibility;for(const m of CH.meshes)m.visibility=vis}
 loadCharacter();
@@ -745,7 +746,7 @@ function syncScene(t,dt){
   if(birdT<=0){birdT=2+Math.random()*5;if(lightInfo.day>.6)sfx('bird',.8)}
   if(crickT<=0){crickT=.6+Math.random()*1.6;if(lightInfo.night>.6)sfx('cricket',.7)}
   const fd=Math.hypot(p.x,p.z);if(crackT<=0&&fd<14){crackT=.05+Math.random()*.25;sfx('crackle',Math.max(0,1-fd/14))}}
- if(p.moving&&p.grounded){p._step=(p._step||0)+dt*(p.sprinting?2.6:1.8);if(p._step>1){p._step=0;sfx('step',p.crouch?.3:1)}}
+ if(p.moving&&p.grounded){p._step=(p._step||0)+dt*(p.sprinting?2.4:p.crouch?1.1:1.4);if(p._step>1){p._step=0;sfx('step',p.crouch?.3:1)}}
  // build ghost + targeting
  updateTargets(p)}
 
@@ -876,7 +877,7 @@ engine.runRenderLoop(()=>{const now=performance.now(),dt=Math.min(.1,(now-last)/
  else{camYaw+=dt*.05}
  syncScene(now/1000,dt);scene.render();drawHUD(now/1000);updatePanels()});
 addEventListener('beforeunload',()=>persist());
-window.__game={version:'0.5',CH,snapSpot,canPlace,get S(){return S},step,sendCommand,scene,build,get target(){return target},setCam:(y,p,d)=>{camYaw=y;camPitch=p;camDist=camDistCur=d},NODESET,persist,openPanel,save:()=>save};
+window.__game={version:'0.5.1',CH,snapSpot,canPlace,get S(){return S},step,sendCommand,scene,build,get target(){return target},setCam:(y,p,d)=>{camYaw=y;camPitch=p;camDist=camDistCur=d},NODESET,persist,openPanel,save:()=>save};
 }
 </script>
 </body>

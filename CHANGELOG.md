@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.1 · walk and run
+
+- W now walks (2 m/s) with the walk animation. Before, normal movement was a jog that showed a slowed-down run.
+- Hold Shift to run (5.5 m/s, uses stamina) with the run animation.
+- Crouch walk is slower than walking (1.4 m/s).
+
 ## v0.5 · new main character
 
 - New player model: `Main_Character_Male_Animations.glb`, now `models/survivor.glb` (loaded straight from the `.glb`, which GitHub Pages can serve).
