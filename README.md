@@ -10,11 +10,11 @@ Desktop browser with a mouse and keyboard. Your progress is saved in your browse
 
 ## Testing and feedback
 
-Found a bug, or have an idea? [Open an issue](https://github.com/RonaldRayGun39/project-lantern/issues/new/choose) and pick **Bug report** or **Feedback**. The build number is on the title screen (for example `v0.5`). Please include it.
+Found a bug, or have an idea? [Open an issue](https://github.com/RonaldRayGun39/project-lantern/issues/new/choose) and pick **Bug report** or **Feedback**. The build number is on the title screen (for example `v0.7.1`). Please include it.
 
-## Current build: v0.5, the Haven
+## Current build: v0.7.1, the Haven, Quarry and Forest
 
-Fundamentals test at the Haven: follow camera, movement, gathering, crafting, cooking, eating, building and a full day/night cycle. There are no enemies yet. See [CHANGELOG.md](CHANGELOG.md).
+The Haven fundamentals (follow camera, movement, gathering, crafting, cooking, eating, building, day/night) plus greybox builds of the first two low-risk areas, the Quarry and the Forest. Travel to them from the extraction pad, loot their POIs, and extract home. Press M for a map. There are no enemies yet. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Repo layout
 
